@@ -1,5 +1,7 @@
 import { ArrowUpRight, Cpu, Lock, Radar } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import ArchitectContact from "./ArchitectContact";
 
 const stats = [
   { label: "ACTIVE_SVIDs", value: "1,284", trend: "+12" },
@@ -9,8 +11,12 @@ const stats = [
 ];
 
 const Hero = () => {
+  const [open, setOpen] = useState(false);
+  const [intent, setIntent] = useState<"initiate" | "whitepaper">("initiate");
+  const fire = (i: "initiate" | "whitepaper") => { setIntent(i); setOpen(true); };
   return (
     <section className="relative overflow-hidden">
+      <ArchitectContact open={open} onOpenChange={setOpen} intent={intent} />
       <div className="absolute inset-0 bg-gradient-quantum opacity-60 pointer-events-none" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
 
@@ -34,10 +40,10 @@ const Hero = () => {
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
-              <Button variant="hero" size="lg">
+              <Button variant="hero" size="lg" onClick={() => fire("initiate")}>
                 INITIATE PROTOCOL <ArrowUpRight className="ml-1 h-4 w-4" />
               </Button>
-              <Button variant="ghostly" size="lg">VIEW WHITEPAPER</Button>
+              <Button variant="ghostly" size="lg" onClick={() => fire("whitepaper")}>VIEW WHITEPAPER</Button>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 font-mono text-[11px] text-muted-foreground">
