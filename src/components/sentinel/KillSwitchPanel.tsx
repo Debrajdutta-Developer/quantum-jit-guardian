@@ -57,7 +57,7 @@ const KillSwitchPanel = () => {
             <ShieldCheck className="mr-1 h-4 w-4" /> RESET PROTOCOL · RE-ATTEST ALL
           </Button>
         ) : (
-          <Button variant="alert" onClick={triggerKillSwitch} className="col-span-2">
+          <Button variant="alert" onClick={() => triggerKillSwitch()} className="col-span-2">
             <Power className="mr-1 h-4 w-4" /> ENGAGE GLOBAL KILL-SWITCH
           </Button>
         )}
