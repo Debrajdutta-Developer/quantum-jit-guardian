@@ -2,6 +2,7 @@ import TopBar from "@/components/sentinel/TopBar";
 import Hero from "@/components/sentinel/Hero";
 import Architecture from "@/components/sentinel/Architecture";
 import Features from "@/components/sentinel/Features";
+import OperationsDeck from "@/components/sentinel/OperationsDeck";
 import Console from "@/components/sentinel/Console";
 import Ledger from "@/components/sentinel/Ledger";
 import Stack from "@/components/sentinel/Stack";
@@ -16,6 +17,7 @@ const Index = () => {
         <Hero />
         <Architecture />
         <Features />
+        <OperationsDeck />
         <Console />
         <Ledger />
         <Stack />
