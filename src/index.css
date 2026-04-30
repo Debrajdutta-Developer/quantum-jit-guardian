@@ -2,95 +2,96 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
+/* SENTINEL VAULT — Ghost Protocol Design System
+   Cyberpunk-quantum tactical console.
+   All colors HSL. All tokens semantic.
 */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Core surfaces — deep void */
+    --background: 222 47% 4%;
+    --foreground: 180 40% 92%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --surface: 220 45% 6%;
+    --surface-elevated: 220 40% 9%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --card: 220 45% 6%;
+    --card-foreground: 180 40% 92%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --popover: 220 50% 5%;
+    --popover-foreground: 180 40% 92%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Primary — quantum cyan */
+    --primary: 178 100% 52%;
+    --primary-foreground: 222 47% 4%;
+    --primary-glow: 178 100% 65%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Secondary — lattice violet */
+    --secondary: 268 80% 60%;
+    --secondary-foreground: 180 40% 95%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Accent — alert amber */
+    --accent: 38 100% 58%;
+    --accent-foreground: 222 47% 4%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Muted */
+    --muted: 220 30% 12%;
+    --muted-foreground: 200 15% 55%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* States */
+    --destructive: 0 90% 60%;
+    --destructive-foreground: 180 40% 95%;
 
-    --radius: 0.5rem;
+    --success: 142 80% 48%;
+    --success-foreground: 222 47% 4%;
 
-    --sidebar-background: 0 0% 98%;
+    --warning: 38 100% 58%;
+    --warning-foreground: 222 47% 4%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    /* Borders / inputs */
+    --border: 200 50% 18%;
+    --border-glow: 178 100% 52%;
+    --input: 220 40% 10%;
+    --ring: 178 100% 52%;
 
-    --sidebar-primary: 240 5.9% 10%;
+    --radius: 0.25rem;
 
-    --sidebar-primary-foreground: 0 0% 98%;
+    /* Gradients */
+    --gradient-quantum: linear-gradient(135deg, hsl(178 100% 52% / 0.18), hsl(268 80% 60% / 0.18));
+    --gradient-grid: radial-gradient(ellipse at top, hsl(178 100% 52% / 0.12), transparent 60%);
+    --gradient-void: linear-gradient(180deg, hsl(222 47% 4%), hsl(220 50% 7%));
+    --gradient-line: linear-gradient(90deg, transparent, hsl(178 100% 52%), transparent);
+    --gradient-alert: linear-gradient(135deg, hsl(0 90% 60%), hsl(38 100% 58%));
 
-    --sidebar-accent: 240 4.8% 95.9%;
+    /* Shadows / glows */
+    --glow-primary: 0 0 24px hsl(178 100% 52% / 0.45), 0 0 60px hsl(178 100% 52% / 0.18);
+    --glow-secondary: 0 0 24px hsl(268 80% 60% / 0.45);
+    --glow-accent: 0 0 20px hsl(38 100% 58% / 0.55);
+    --glow-destructive: 0 0 22px hsl(0 90% 60% / 0.55);
+    --shadow-panel: 0 1px 0 hsl(178 100% 52% / 0.12) inset, 0 0 0 1px hsl(200 50% 18%), 0 20px 60px -20px hsl(222 80% 2%);
 
-    --sidebar-accent-foreground: 240 5.9% 10%;
+    /* Motion */
+    --transition-quantum: cubic-bezier(0.22, 1, 0.36, 1);
 
-    --sidebar-border: 220 13% 91%;
+    /* Type */
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
 
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 220 50% 5%;
+    --sidebar-foreground: 180 40% 92%;
+    --sidebar-primary: 178 100% 52%;
+    --sidebar-primary-foreground: 222 47% 4%;
+    --sidebar-accent: 220 40% 9%;
+    --sidebar-accent-foreground: 180 40% 92%;
+    --sidebar-border: 200 50% 18%;
+    --sidebar-ring: 178 100% 52%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Same — app is dark-only */
+    --background: 222 47% 4%;
+    --foreground: 180 40% 92%;
   }
 }
 
@@ -99,7 +100,135 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    font-family: var(--font-display);
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    background-image:
+      var(--gradient-grid),
+      linear-gradient(hsl(178 100% 52% / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(178 100% 52% / 0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 56px 56px, 56px 56px;
+    background-attachment: fixed;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+    color: hsl(var(--primary-glow));
+  }
+}
+
+@layer components {
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .panel {
+    @apply relative bg-card/60 backdrop-blur-sm;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .panel-glow {
+    @apply panel;
+    box-shadow: var(--shadow-panel), var(--glow-primary);
+  }
+
+  .corner-frame::before,
+  .corner-frame::after,
+  .corner-frame > .corner-tl,
+  .corner-frame > .corner-br {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: hsl(var(--primary));
+    z-index: 1;
+  }
+  .corner-frame::before { top: -1px; left: -1px; border-top: 1px solid; border-left: 1px solid; }
+  .corner-frame::after  { top: -1px; right: -1px; border-top: 1px solid; border-right: 1px solid; }
+  .corner-frame > .corner-tl { bottom: -1px; left: -1px; border-bottom: 1px solid hsl(var(--primary)); border-left: 1px solid hsl(var(--primary)); }
+  .corner-frame > .corner-br { bottom: -1px; right: -1px; border-bottom: 1px solid hsl(var(--primary)); border-right: 1px solid hsl(var(--primary)); }
+
+  .scanline {
+    position: relative;
+    overflow: hidden;
+  }
+  .scanline::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 3px,
+      hsl(178 100% 52% / 0.03) 3px,
+      hsl(178 100% 52% / 0.03) 4px
+    );
+    pointer-events: none;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 12px hsl(var(--primary) / 0.7);
+  }
+
+  .divider-line {
+    height: 1px;
+    background: var(--gradient-line);
+  }
+}
+
+@layer utilities {
+  .bg-gradient-quantum { background: var(--gradient-quantum); }
+  .bg-gradient-void { background: var(--gradient-void); }
+  .bg-gradient-alert { background: var(--gradient-alert); }
+  .shadow-glow-primary { box-shadow: var(--glow-primary); }
+  .shadow-glow-accent { box-shadow: var(--glow-accent); }
+  .shadow-glow-destructive { box-shadow: var(--glow-destructive); }
+  .shadow-panel { box-shadow: var(--shadow-panel); }
+  .text-primary-glow { color: hsl(var(--primary-glow)); }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 hsl(var(--primary) / 0.6); }
+    50%      { opacity: 0.6; box-shadow: 0 0 0 8px hsl(var(--primary) / 0); }
+  }
+  .animate-pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+  @keyframes scan-y {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+  .animate-scan-y { animation: scan-y 4s linear infinite; }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    45% { opacity: 1; }
+    47% { opacity: 0.4; }
+    49% { opacity: 1; }
+  }
+  .animate-flicker { animation: flicker 6s linear infinite; }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-ticker { animation: ticker 40s linear infinite; }
+
+  @keyframes glitch {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(-1px, 1px); }
+    40% { transform: translate(1px, -1px); }
+    60% { transform: translate(-1px, 0); }
+    80% { transform: translate(1px, 1px); }
+  }
+  .hover\:animate-glitch:hover { animation: glitch 0.4s linear; }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(hsl(178 100% 52% / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(178 100% 52% / 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 }
