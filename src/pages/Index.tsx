@@ -10,12 +10,14 @@ import Stack from "@/components/sentinel/Stack";
 import CallToAction from "@/components/sentinel/CallToAction";
 import Footer from "@/components/sentinel/Footer";
 import { SentinelProvider } from "@/components/sentinel/SentinelState";
+import MissionControlHUD from "@/components/sentinel/MissionControlHUD";
 
 const Index = () => {
   return (
     <SentinelProvider>
       <div className="min-h-screen bg-background text-foreground">
         <TopBar />
+        <MissionControlHUD />
         <main>
           <Hero />
           <Architecture />
