@@ -33,6 +33,7 @@ const Index = () => {
           <CallToAction />
         </main>
         <Footer />
+        </div>
       </div>
     </SentinelProvider>
   );
