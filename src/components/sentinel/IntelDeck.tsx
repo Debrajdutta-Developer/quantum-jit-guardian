@@ -2,6 +2,8 @@ import AccessRequestLog from "./AccessRequestLog";
 import PQCLedgerViewer from "./PQCLedgerViewer";
 import TrustDriftTimeline from "./TrustDriftTimeline";
 import OperatorBaseline from "./OperatorBaseline";
+import ThreatIntelFeed from "./ThreatIntelFeed";
+import QuantumKeyRotation from "./QuantumKeyRotation";
 import { useSentinel } from "./SentinelState";
 import { Button } from "@/components/ui/button";
 import { AlertOctagon } from "lucide-react";
@@ -41,6 +43,8 @@ const IntelDeck = () => {
           <PQCLedgerViewer />
           <TrustDriftTimeline />
           <OperatorBaseline />
+          <ThreatIntelFeed />
+          <QuantumKeyRotation />
         </div>
       </div>
     </section>
