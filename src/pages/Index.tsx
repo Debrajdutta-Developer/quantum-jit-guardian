@@ -11,11 +11,14 @@ import CallToAction from "@/components/sentinel/CallToAction";
 import Footer from "@/components/sentinel/Footer";
 import { SentinelProvider } from "@/components/sentinel/SentinelState";
 import MissionControlHUD from "@/components/sentinel/MissionControlHUD";
+import HackerBackdrop from "@/components/sentinel/HackerBackdrop";
 
 const Index = () => {
   return (
     <SentinelProvider>
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="relative min-h-screen bg-background text-foreground">
+        <HackerBackdrop />
+        <div className="relative z-10">
         <TopBar />
         <MissionControlHUD />
         <main>
@@ -30,6 +33,7 @@ const Index = () => {
           <CallToAction />
         </main>
         <Footer />
+        </div>
       </div>
     </SentinelProvider>
   );
