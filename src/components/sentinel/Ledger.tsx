@@ -54,36 +54,40 @@ const Ledger = () => {
 
         <div className="panel corner-frame overflow-hidden">
           <span className="corner-tl" /><span className="corner-br" />
-          <div className="grid grid-cols-12 gap-2 px-4 py-3 border-b border-border/60 font-mono text-[10px] tracking-widest text-muted-foreground bg-background/40">
-            <div className="col-span-1">SEQ</div>
-            <div className="col-span-2">TIMESTAMP</div>
-            <div className="col-span-3">PRINCIPAL</div>
-            <div className="col-span-2">ACTION</div>
-            <div className="col-span-1">STATE</div>
-            <div className="col-span-3">LATTICE_SIG</div>
-          </div>
-          <div className="divide-y divide-border/40 max-h-[480px] overflow-hidden">
-            {entries.map((e, i) => (
-              <div
-                key={e.seq}
-                className="grid grid-cols-12 gap-2 px-4 py-2.5 font-mono text-xs items-center hover:bg-primary/5 transition-colors"
-                style={{ opacity: i === 0 ? 1 : Math.max(0.45, 1 - i * 0.06) }}
-              >
-                <div className="col-span-1 text-muted-foreground">#{e.seq.toString().slice(-6)}</div>
-                <div className="col-span-2 text-foreground">{e.ts}</div>
-                <div className="col-span-3 text-primary-glow truncate">{e.actor}</div>
-                <div className="col-span-2 text-foreground">{e.action}</div>
-                <div className="col-span-1">
-                  <span className={
-                    e.status === "OK" ? "text-success" :
-                    e.status === "DENY" ? "text-warning" : "text-destructive"
-                  }>
-                    {e.status === "OK" ? "✓" : e.status === "DENY" ? "✕" : "⊘"} {e.status}
-                  </span>
-                </div>
-                <div className="col-span-3 text-muted-foreground truncate">{e.hash}</div>
+          <div className="overflow-x-auto">
+            <div className="min-w-[720px]">
+              <div className="grid grid-cols-12 gap-2 px-4 py-3 border-b border-border/60 font-mono text-[10px] tracking-widest text-muted-foreground bg-background/40">
+                <div className="col-span-1">SEQ</div>
+                <div className="col-span-2">TIMESTAMP</div>
+                <div className="col-span-3">PRINCIPAL</div>
+                <div className="col-span-2">ACTION</div>
+                <div className="col-span-1">STATE</div>
+                <div className="col-span-3">LATTICE_SIG</div>
               </div>
-            ))}
+              <div className="divide-y divide-border/40 max-h-[480px] overflow-hidden">
+                {entries.map((e, i) => (
+                  <div
+                    key={e.seq}
+                    className="grid grid-cols-12 gap-2 px-4 py-2.5 font-mono text-xs items-center hover:bg-primary/5 transition-colors"
+                    style={{ opacity: i === 0 ? 1 : Math.max(0.45, 1 - i * 0.06) }}
+                  >
+                    <div className="col-span-1 text-muted-foreground">#{e.seq.toString().slice(-6)}</div>
+                    <div className="col-span-2 text-foreground">{e.ts}</div>
+                    <div className="col-span-3 text-primary-glow truncate">{e.actor}</div>
+                    <div className="col-span-2 text-foreground">{e.action}</div>
+                    <div className="col-span-1">
+                      <span className={
+                        e.status === "OK" ? "text-success" :
+                        e.status === "DENY" ? "text-warning" : "text-destructive"
+                      }>
+                        {e.status === "OK" ? "✓" : e.status === "DENY" ? "✕" : "⊘"} {e.status}
+                      </span>
+                    </div>
+                    <div className="col-span-3 text-muted-foreground truncate">{e.hash}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

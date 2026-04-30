@@ -91,7 +91,8 @@ const TrustDriftTimeline = () => {
       </div>
 
       <div className="grid sm:grid-cols-3 gap-3">
-        <div className="sm:col-span-2 border border-border bg-background/40 max-h-[180px] overflow-y-auto divide-y divide-border/40">
+        <div className="sm:col-span-2 border border-border bg-background/40 max-h-[180px] overflow-auto divide-y divide-border/40">
+          <div className="min-w-[500px]">
           {drifts.length === 0 && (
             <div className="px-3 py-4 font-mono text-xs text-muted-foreground text-center">// no drift events recorded</div>
           )}
@@ -109,6 +110,7 @@ const TrustDriftTimeline = () => {
               </span>
             </div>
           ))}
+          </div>
         </div>
 
         <div className="space-y-2">
