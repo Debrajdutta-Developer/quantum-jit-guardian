@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+#lovable-badge,
+[class*="lovable-badge"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* SENTINEL VAULT — Ghost Protocol Design System
    Cyberpunk-quantum tactical console.
    All colors HSL. All tokens semantic.
