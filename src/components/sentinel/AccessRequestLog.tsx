@@ -73,34 +73,36 @@ const AccessRequestLog = () => {
         />
       </div>
 
-      <div className="border border-border bg-background/40">
-        <div className="grid grid-cols-12 gap-2 px-3 py-2 border-b border-border/60 font-mono text-[10px] tracking-widest text-muted-foreground bg-background/40">
-          <div className="col-span-2">TIME</div>
-          <div className="col-span-2">ACTOR</div>
-          <div className="col-span-1">METH</div>
-          <div className="col-span-3">RESOURCE</div>
-          <div className="col-span-2">ORIGIN</div>
-          <div className="col-span-1">LAT</div>
-          <div className="col-span-1">STATE</div>
-        </div>
-        <div className="max-h-[360px] overflow-y-auto divide-y divide-border/40">
-          {rows.length === 0 && (
-            <div className="px-3 py-6 font-mono text-xs text-muted-foreground text-center">// no requests match filter</div>
-          )}
-          {rows.map((r, i) => (
-            <div key={r.id} className="grid grid-cols-12 gap-2 px-3 py-2 font-mono text-[11px] hover:bg-primary/5"
-              style={{ opacity: i === 0 ? 1 : Math.max(0.55, 1 - i * 0.015) }}>
-              <div className="col-span-2 text-foreground">{fmtTs(r.ts)}</div>
-              <div className="col-span-2 text-primary-glow truncate">{r.actor}</div>
-              <div className="col-span-1 text-muted-foreground">{r.method}</div>
-              <div className="col-span-3 text-foreground truncate">{r.resource}</div>
-              <div className="col-span-2 text-muted-foreground truncate">{r.origin}</div>
-              <div className="col-span-1 text-muted-foreground">{r.latencyMs}ms</div>
-              <div className={`col-span-1 ${STATUS_STYLE[r.status]}`}>
-                {STATUS_GLYPH[r.status]} {r.status}
+      <div className="border border-border bg-background/40 overflow-x-auto">
+        <div className="min-w-[640px]">
+          <div className="grid grid-cols-12 gap-2 px-3 py-2 border-b border-border/60 font-mono text-[10px] tracking-widest text-muted-foreground bg-background/40">
+            <div className="col-span-2">TIME</div>
+            <div className="col-span-2">ACTOR</div>
+            <div className="col-span-1">METH</div>
+            <div className="col-span-3">RESOURCE</div>
+            <div className="col-span-2">ORIGIN</div>
+            <div className="col-span-1">LAT</div>
+            <div className="col-span-1">STATE</div>
+          </div>
+          <div className="max-h-[360px] overflow-y-auto divide-y divide-border/40">
+            {rows.length === 0 && (
+              <div className="px-3 py-6 font-mono text-xs text-muted-foreground text-center">// no requests match filter</div>
+            )}
+            {rows.map((r, i) => (
+              <div key={r.id} className="grid grid-cols-12 gap-2 px-3 py-2 font-mono text-[11px] hover:bg-primary/5"
+                style={{ opacity: i === 0 ? 1 : Math.max(0.55, 1 - i * 0.015) }}>
+                <div className="col-span-2 text-foreground">{fmtTs(r.ts)}</div>
+                <div className="col-span-2 text-primary-glow truncate">{r.actor}</div>
+                <div className="col-span-1 text-muted-foreground">{r.method}</div>
+                <div className="col-span-3 text-foreground truncate">{r.resource}</div>
+                <div className="col-span-2 text-muted-foreground truncate">{r.origin}</div>
+                <div className="col-span-1 text-muted-foreground">{r.latencyMs}ms</div>
+                <div className={`col-span-1 ${STATUS_STYLE[r.status]}`}>
+                  {STATUS_GLYPH[r.status]} {r.status}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 

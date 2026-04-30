@@ -32,7 +32,8 @@ const PQCLedgerViewer = () => {
             <span className="font-mono text-[10px] text-muted-foreground self-center">…sealed</span>
           </div>
 
-          <div className="border border-border bg-background/40 max-h-[360px] overflow-y-auto divide-y divide-border/40">
+          <div className="border border-border bg-background/40 max-h-[360px] overflow-auto divide-y divide-border/40">
+            <div className="min-w-[560px]">
             {ledger.map((e) => {
               const isActive = active?.seq === e.seq;
               return (
@@ -57,6 +58,7 @@ const PQCLedgerViewer = () => {
                 </button>
               );
             })}
+            </div>
           </div>
         </div>
 
