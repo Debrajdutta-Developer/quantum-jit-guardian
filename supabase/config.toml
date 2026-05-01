@@ -1,1 +1,7 @@
 project_id = "itgjmauuitojadgrlgti"
+
+[functions.submit-clearance-request]
+verify_jwt = false
+
+[functions.sign-ledger-entry]
+verify_jwt = false
