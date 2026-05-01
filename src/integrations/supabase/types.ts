@@ -14,16 +14,212 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      clearance_requests: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          email: string
+          id: string
+          kind: Database["public"]["Enums"]["request_kind"]
+          message: string | null
+          name: string
+          organization: string | null
+          status: Database["public"]["Enums"]["request_status"]
+          tier: Database["public"]["Enums"]["clearance_tier"] | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          kind: Database["public"]["Enums"]["request_kind"]
+          message?: string | null
+          name: string
+          organization?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          tier?: Database["public"]["Enums"]["clearance_tier"] | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["request_kind"]
+          message?: string | null
+          name?: string
+          organization?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          tier?: Database["public"]["Enums"]["clearance_tier"] | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      ledger_entries: {
+        Row: {
+          action: string
+          actor: string
+          ai_narrative: string | null
+          hash: string
+          payload: Json
+          pqc_algorithm: string
+          pqc_public_key: string | null
+          pqc_signature: string
+          prev_hash: string
+          related_user_id: string | null
+          seq: number
+          status: string
+          ts: string
+        }
+        Insert: {
+          action: string
+          actor: string
+          ai_narrative?: string | null
+          hash: string
+          payload?: Json
+          pqc_algorithm?: string
+          pqc_public_key?: string | null
+          pqc_signature: string
+          prev_hash: string
+          related_user_id?: string | null
+          seq?: number
+          status: string
+          ts?: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          ai_narrative?: string | null
+          hash?: string
+          payload?: Json
+          pqc_algorithm?: string
+          pqc_public_key?: string | null
+          pqc_signature?: string
+          prev_hash?: string
+          related_user_id?: string | null
+          seq?: number
+          status?: string
+          ts?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string
+          id: string
+          organization: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email: string
+          id: string
+          organization?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string
+          id?: string
+          organization?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      svid_tokens: {
+        Row: {
+          audience: string
+          expires_at: string
+          id: string
+          issued_at: string
+          jwt: string
+          revoked: boolean
+          revoked_at: string | null
+          spiffe_id: string
+          tier: Database["public"]["Enums"]["clearance_tier"]
+          user_id: string
+        }
+        Insert: {
+          audience: string
+          expires_at: string
+          id?: string
+          issued_at?: string
+          jwt: string
+          revoked?: boolean
+          revoked_at?: string | null
+          spiffe_id: string
+          tier: Database["public"]["Enums"]["clearance_tier"]
+          user_id: string
+        }
+        Update: {
+          audience?: string
+          expires_at?: string
+          id?: string
+          issued_at?: string
+          jwt?: string
+          revoked?: boolean
+          revoked_at?: string | null
+          spiffe_id?: string
+          tier?: Database["public"]["Enums"]["clearance_tier"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "viewer"
+      clearance_tier: "alpha" | "sigma" | "omega"
+      request_kind: "clearance" | "initiate" | "contact" | "whitepaper"
+      request_status:
+        | "pending"
+        | "reviewing"
+        | "approved"
+        | "denied"
+        | "revoked"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +346,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "viewer"],
+      clearance_tier: ["alpha", "sigma", "omega"],
+      request_kind: ["clearance", "initiate", "contact", "whitepaper"],
+      request_status: ["pending", "reviewing", "approved", "denied", "revoked"],
+    },
   },
 } as const
