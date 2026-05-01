@@ -82,6 +82,22 @@ const TopBar = () => {
                 {n.label}
               </a>
             ))}
+            {session ? (
+              <>
+                {isAdmin && (
+                  <Link to="/admin" onClick={() => setOpen(false)} className="px-3 py-2 border border-primary/40 text-primary tracking-widest inline-flex items-center gap-1">
+                    <Crown className="h-3 w-3" /> ADMIN
+                  </Link>
+                )}
+                <button onClick={() => { setOpen(false); signOut(); }} className="px-3 py-2 border border-border/60 text-muted-foreground tracking-widest text-left inline-flex items-center gap-1">
+                  <LogOut className="h-3 w-3" /> EXIT
+                </button>
+              </>
+            ) : (
+              <Link to="/auth" onClick={() => setOpen(false)} className="px-3 py-2 border border-border/60 text-muted-foreground tracking-widest inline-flex items-center gap-1">
+                <LogIn className="h-3 w-3" /> UPLINK
+              </Link>
+            )}
           </nav>
         </div>
       )}
