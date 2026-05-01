@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useMemo, useState } from "react";
 import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 
 export const ARCHITECT = {
   name: "Debraj Dutta",
@@ -186,7 +187,7 @@ const RequestForm = ({ intent, onDone }: { intent: "clearance" | "initiate"; onD
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = requestSchema.safeParse({ name, email, org: org || undefined, tier, message: message || undefined });
     if (!parsed.success) {
@@ -194,31 +195,31 @@ const RequestForm = ({ intent, onDone }: { intent: "clearance" | "initiate"; onD
       return;
     }
     setSubmitting(true);
-
-    const subject = `[${meta.code}] ${meta.title} — ${parsed.data.tier.toUpperCase()}`;
-    const body =
-`// ${meta.code}
-// origin: sentinel-vault.web
-
-NAME:    ${parsed.data.name}
-EMAIL:   ${parsed.data.email}
-ORG:     ${parsed.data.org ?? "—"}
-TIER:    ${parsed.data.tier.toUpperCase()}
-
-BRIEF:
-${parsed.data.message ?? "(no additional notes)"}
-
-— dispatched ${new Date().toISOString()}`;
-
-    // Open user's mail client to dispatch the request to the architect.
-    window.location.href =
-      `mailto:${ARCHITECT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    setTimeout(() => {
-      setSubmitting(false);
-      toast({ title: "Request dispatched", description: `${meta.title} routed to architect.` });
+    try {
+      const { data, error } = await supabase.functions.invoke("submit-clearance-request", {
+        body: {
+          kind: intent,
+          tier: parsed.data.tier,
+          name: parsed.data.name,
+          email: parsed.data.email,
+          organization: parsed.data.org ?? null,
+          message: parsed.data.message ?? null,
+        },
+      });
+      if (error) throw error;
+      toast({
+        title: "Request sealed in vault",
+        description: `${meta.title} stored · audit_seq #${data?.request?.id?.slice(0, 8) ?? "—"} · architect notified.`,
+      });
       onDone();
-    }, 400);
+    } catch (err) {
+      toast({
+        title: "Dispatch failed",
+        description: err instanceof Error ? err.message : "Vault unreachable. Try again.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
