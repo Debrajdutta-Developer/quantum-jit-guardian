@@ -61,7 +61,7 @@ const Admin = () => {
 
   const setStatus = async (id: string, status: string) => {
     setBusy(id);
-    const { error } = await supabase.from("clearance_requests").update({ status }).eq("id", id);
+    const { error } = await supabase.from("clearance_requests").update({ status: status as Req["status"] as never }).eq("id", id);
     setBusy(null);
     if (error) toast.error(error.message); else toast.success(`Status → ${status.toUpperCase()}`);
   };
