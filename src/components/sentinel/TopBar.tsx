@@ -1,5 +1,7 @@
-import { Shield, Activity, Menu, X } from "lucide-react";
+import { Shield, Activity, Menu, X, LogIn, LogOut, Crown } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 const NAV = [
   { href: "#architecture", label: "ARCHITECTURE" },
@@ -12,6 +14,7 @@ const NAV = [
 
 const TopBar = () => {
   const [open, setOpen] = useState(false);
+  const { session, isAdmin, signOut } = useAuth();
   const time = new Date().toISOString().replace("T", " ").slice(0, 19) + "Z";
 
   return (
@@ -38,6 +41,22 @@ const TopBar = () => {
           <Activity className="h-3.5 w-3.5 text-success" />
           <span className="text-success">LIVE</span>
           <span className="hidden xl:inline text-muted-foreground">{time}</span>
+          {session ? (
+            <>
+              {isAdmin && (
+                <Link to="/admin" className="hidden sm:inline-flex items-center gap-1 px-2 py-1 border border-primary/40 text-primary hover:bg-primary/10 transition-colors">
+                  <Crown className="h-3 w-3" /> ADMIN
+                </Link>
+              )}
+              <button onClick={signOut} className="hidden sm:inline-flex items-center gap-1 px-2 py-1 border border-border/60 text-muted-foreground hover:text-primary hover:border-primary/60 transition-colors" aria-label="Sign out">
+                <LogOut className="h-3 w-3" /> EXIT
+              </button>
+            </>
+          ) : (
+            <Link to="/auth" className="hidden sm:inline-flex items-center gap-1 px-2 py-1 border border-border/60 text-muted-foreground hover:text-primary hover:border-primary/60 transition-colors">
+              <LogIn className="h-3 w-3" /> UPLINK
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
