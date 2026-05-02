@@ -1,13 +1,9 @@
-// Public-facing function: validates and stores a clearance/initiate/contact request,
-// then emits a PQC-signed ledger entry. Callable without auth.
+// Public-facing function: validates and stores a clearance/initiate/contact/whitepaper request,
+// then emits a PQC-signed ledger entry. Auth is OPTIONAL — but if the Authorization
+// header is present it MUST be well-formed (helpful failure otherwise).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "https://esm.sh/zod@3.23.8";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders, jsonError, jsonOk, extractBearer, auditLog } from "../_shared/auth.ts";
 
 const Schema = z.object({
   kind: z.enum(["clearance", "initiate", "contact", "whitepaper"]),
@@ -20,26 +16,38 @@ const Schema = z.object({
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  try {
-    const parsed = Schema.safeParse(await req.json());
-    if (!parsed.success) {
-      return new Response(JSON.stringify({ error: parsed.error.flatten().fieldErrors }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const admin = createClient(supabaseUrl, serviceKey);
 
-    // optional: link to logged-in user if Authorization is present
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const admin = createClient(supabaseUrl, serviceKey);
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ua = req.headers.get("user-agent") ?? null;
+
+  try {
+    let json: unknown;
+    try { json = await req.json(); } catch {
+      return jsonError(400, "BAD_REQUEST", "Request body must be valid JSON.");
+    }
+    const parsed = Schema.safeParse(json);
+    if (!parsed.success) {
+      return jsonError(400, "BAD_REQUEST", "Invalid request payload.", JSON.stringify(parsed.error.flatten().fieldErrors));
+    }
+
+    // OPTIONAL auth — validate format strictly only if the header exists.
     let userId: string | null = null;
-    const authHeader = req.headers.get("Authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-        global: { headers: { Authorization: authHeader } },
+    let callerEmail: string | null = null;
+    const hasAuthHeader = !!(req.headers.get("Authorization") ?? req.headers.get("authorization"));
+    if (hasAuthHeader) {
+      const tokenOrErr = extractBearer(req);
+      if (tokenOrErr instanceof Response) return tokenOrErr; // structured 401
+      const userClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: `Bearer ${tokenOrErr}` } },
       });
-      const { data } = await userClient.auth.getUser();
+      const { data, error } = await userClient.auth.getUser();
+      if (error) return jsonError(401, "INVALID_TOKEN", "Token could not be verified.", error.message);
       userId = data?.user?.id ?? null;
+      callerEmail = data?.user?.email ?? null;
     }
 
     const { data, error } = await admin.from("clearance_requests").insert({
@@ -47,24 +55,34 @@ Deno.serve(async (req) => {
     }).select().single();
     if (error) throw error;
 
-    await admin.functions.invoke("sign-ledger-entry", {
-      body: {
-        actor: parsed.data.email,
-        action: `SUBMIT_${parsed.data.kind.toUpperCase()}`,
-        status: "OK",
-        related_user_id: userId,
-        payload: { request_id: data.id, tier: parsed.data.tier ?? null, org: parsed.data.organization ?? null },
+    await auditLog(admin, serviceKey, {
+      actor: callerEmail ? `user:${callerEmail}` : `anon:${parsed.data.email}`,
+      action: `SUBMIT_${parsed.data.kind.toUpperCase()}`,
+      status: "OK",
+      related_user_id: userId,
+      payload: {
+        request_id: data.id,
+        inputs: {
+          kind: parsed.data.kind,
+          tier: parsed.data.tier ?? null,
+          name: parsed.data.name,
+          email: parsed.data.email,
+          organization: parsed.data.organization ?? null,
+          message_len: parsed.data.message?.length ?? 0,
+        },
+        caller: { id: userId, email: callerEmail, ip, ua },
       },
-      headers: { Authorization: `Bearer ${serviceKey}` },
-    }).catch((e) => console.error("ledger invoke failed", e));
-
-    return new Response(JSON.stringify({ request: data }), {
-      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+
+    return jsonOk({ request: data });
   } catch (e) {
     console.error("submit-clearance-request error", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    await auditLog(admin, serviceKey, {
+      actor: "system",
+      action: "SUBMIT_REQUEST",
+      status: "ERROR",
+      payload: { error: e instanceof Error ? e.message : String(e), ip, ua },
     });
+    return jsonError(500, "INTERNAL", e instanceof Error ? e.message : "Unknown error");
   }
 });

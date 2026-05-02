@@ -1,16 +1,10 @@
-// SPIFFE/SPIRE-style edge function — issues real RS256 JWT-SVIDs
-// Persists token to public.svid_tokens, writes a signed ledger entry, returns JWT.
+// SPIFFE/SPIRE-style edge function — issues real RS256 JWT-SVIDs.
+// Persists token to public.svid_tokens, writes a PQC-signed ledger entry, returns JWT.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { authenticate, requireAdmin, auditLog, jsonError, jsonOk, corsHeaders } from "../_shared/auth.ts";
 
 const TIER_TTL_SEC: Record<string, number> = { alpha: 900, sigma: 1800, omega: 3600 };
 
-// ── helpers ─────────────────────────────────────────────────────────
 const b64url = (buf: ArrayBuffer | Uint8Array) => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   let str = "";
@@ -18,15 +12,13 @@ const b64url = (buf: ArrayBuffer | Uint8Array) => {
   return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
 
-async function getOrCreateRsaKey(supabase: ReturnType<typeof createClient>) {
-  // Cached signing key in Deno KV-style: store JWK in a private table-less file? Use env-var fallback.
+async function getOrCreateRsaKey() {
   const stored = Deno.env.get("SVID_SIGNING_KEY_JWK");
   if (stored) {
     const jwk = JSON.parse(stored);
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, true, ["sign"]);
     return { key, kid: jwk.kid ?? "svid-key-1" };
   }
-  // Per-cold-start fallback (still real RS256 — verifiable for the lifetime of the process)
   const pair = await crypto.subtle.generateKey(
     { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
     true, ["sign", "verify"],
@@ -47,33 +39,34 @@ async function signJwt(payload: Record<string, unknown>, signingKey: CryptoKey, 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const admin = createClient(supabaseUrl, serviceKey);
+
+  const callerOrErr = await authenticate(req, supabaseUrl, anonKey, serviceKey);
+  if (callerOrErr instanceof Response) return callerOrErr;
+  const caller = callerOrErr;
+
+  const adminCheck = requireAdmin(caller);
+  if (adminCheck) {
+    await auditLog(admin, serviceKey, {
+      actor: `user:${caller.email ?? caller.id}`,
+      action: "ISSUE_SVID",
+      status: "DENY",
+      payload: { reason: "non-admin caller", caller_id: caller.id, ip: caller.ip, ua: caller.ua },
+    });
+    return adminCheck;
+  }
+
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-    const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } });
-    const { data: userData, error: userErr } = await userClient.auth.getUser();
-    if (userErr || !userData?.user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-    const callerId = userData.user.id;
-
-    const admin = createClient(supabaseUrl, serviceKey);
-    const { data: roleRows } = await admin.from("user_roles").select("role").eq("user_id", callerId);
-    const isAdmin = (roleRows ?? []).some((r: { role: string }) => r.role === "admin");
-    if (!isAdmin) {
-      return new Response(JSON.stringify({ error: "Forbidden — admin only" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
     const body = await req.json().catch(() => ({}));
     const { target_user_id, tier = "alpha", audience = "vault.core", workload = "operator" } = body ?? {};
-    if (!target_user_id || !TIER_TTL_SEC[tier]) {
-      return new Response(JSON.stringify({ error: "target_user_id and valid tier required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (!target_user_id || typeof target_user_id !== "string") {
+      return jsonError(400, "BAD_REQUEST", "target_user_id is required.", "Pass the auth user UUID of the operator to provision.");
+    }
+    if (!TIER_TTL_SEC[tier]) {
+      return jsonError(400, "BAD_REQUEST", `Unknown tier '${tier}'.`, "Allowed: alpha | sigma | omega.");
     }
 
     const ttl = TIER_TTL_SEC[tier];
@@ -87,10 +80,10 @@ Deno.serve(async (req) => {
       iat: now,
       exp,
       tier,
-      issued_by: callerId,
+      issued_by: caller.id,
     };
 
-    const { key, kid } = await getOrCreateRsaKey(admin);
+    const { key, kid } = await getOrCreateRsaKey();
     const jwt = await signJwt(payload, key, kid);
 
     const { data: tokenRow, error: tokenErr } = await admin.from("svid_tokens").insert({
@@ -103,27 +96,27 @@ Deno.serve(async (req) => {
     }).select().single();
     if (tokenErr) throw tokenErr;
 
-    // Sign a ledger entry referencing this issuance
-    await admin.functions.invoke("sign-ledger-entry", {
-      body: {
-        actor: `admin:${callerId}`,
-        action: "ISSUE_SVID",
-        status: "OK",
-        related_user_id: target_user_id,
-        payload: { spiffe_id: spiffeId, tier, ttl, audience, kid },
+    await auditLog(admin, serviceKey, {
+      actor: `admin:${caller.email ?? caller.id}`,
+      action: "ISSUE_SVID",
+      status: "OK",
+      related_user_id: target_user_id,
+      payload: {
+        token_id: tokenRow.id, spiffe_id: spiffeId, tier, ttl, audience, kid,
+        caller: { id: caller.id, email: caller.email, ip: caller.ip, ua: caller.ua },
+        inputs: { target_user_id, workload },
       },
-      headers: { Authorization: `Bearer ${serviceKey}` },
-    }).catch((e) => console.error("ledger invoke failed", e));
-
-    return new Response(JSON.stringify({ token: tokenRow, jwt, spiffe_id: spiffeId, expires_at: tokenRow.expires_at }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+
+    return jsonOk({ token: tokenRow, jwt, spiffe_id: spiffeId, expires_at: tokenRow.expires_at });
   } catch (e) {
     console.error("issue-svid error", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    await auditLog(admin, serviceKey, {
+      actor: `admin:${caller.email ?? caller.id}`,
+      action: "ISSUE_SVID",
+      status: "ERROR",
+      payload: { error: e instanceof Error ? e.message : String(e), ip: caller.ip },
     });
+    return jsonError(500, "INTERNAL", e instanceof Error ? e.message : "Unknown error");
   }
 });
