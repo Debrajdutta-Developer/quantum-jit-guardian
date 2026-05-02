@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth/AuthProvider";
 import HackerBackdrop from "@/components/sentinel/HackerBackdrop";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Shield, KeyRound, FileSignature, Users as UsersIcon, Loader2, Crown, LogOut } from "lucide-react";
+import { ArrowLeft, Shield, KeyRound, FileSignature, Users as UsersIcon, Loader2, Crown, LogOut, Search, Building2, X } from "lucide-react";
 import { toast } from "sonner";
 
 type Req = {
