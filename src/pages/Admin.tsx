@@ -29,6 +29,46 @@ const Admin = () => {
   const [roles, setRoles] = useState<Role[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
 
+  // Filters for the requests view
+  const [fStatus, setFStatus] = useState<string>("all");
+  const [fKind, setFKind] = useState<string>("all");
+  const [fTier, setFTier] = useState<string>("all");
+  const [fTenant, setFTenant] = useState<string>("all");
+  const [fQuery, setFQuery] = useState<string>("");
+  const [groupByTenant, setGroupByTenant] = useState<boolean>(true);
+
+  const tenants = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of requests) set.add((r.organization?.trim() || "Unaffiliated"));
+    return Array.from(set).sort();
+  }, [requests]);
+
+  const filtered = useMemo(() => {
+    const q = fQuery.trim().toLowerCase();
+    return requests.filter(r => {
+      if (fStatus !== "all" && r.status !== fStatus) return false;
+      if (fKind !== "all" && r.kind !== fKind) return false;
+      if (fTier !== "all" && (r.tier ?? "") !== fTier) return false;
+      const tenant = r.organization?.trim() || "Unaffiliated";
+      if (fTenant !== "all" && tenant !== fTenant) return false;
+      if (q && !(`${r.name} ${r.email} ${r.organization ?? ""} ${r.message ?? ""}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }, [requests, fStatus, fKind, fTier, fTenant, fQuery]);
+
+  const groupedFiltered = useMemo(() => {
+    const map = new Map<string, Req[]>();
+    for (const r of filtered) {
+      const key = r.organization?.trim() || "Unaffiliated";
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(r);
+    }
+    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
+  }, [filtered]);
+
+  const clearFilters = () => { setFStatus("all"); setFKind("all"); setFTier("all"); setFTenant("all"); setFQuery(""); };
+  const hasFilters = fStatus !== "all" || fKind !== "all" || fTier !== "all" || fTenant !== "all" || fQuery.length > 0;
+
   const refetchAll = async () => {
     const [r, t, l, p, ro] = await Promise.all([
       supabase.from("clearance_requests").select("*").order("created_at", { ascending: false }).limit(200),
