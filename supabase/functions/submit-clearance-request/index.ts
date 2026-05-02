@@ -38,8 +38,8 @@ Deno.serve(async (req) => {
       const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
         global: { headers: { Authorization: authHeader } },
       });
-      const { data } = await userClient.auth.getClaims(authHeader.replace("Bearer ", ""));
-      userId = (data?.claims?.sub as string) ?? null;
+      const { data } = await userClient.auth.getUser();
+      userId = data?.user?.id ?? null;
     }
 
     const { data, error } = await admin.from("clearance_requests").insert({
