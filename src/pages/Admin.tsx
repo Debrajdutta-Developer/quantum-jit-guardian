@@ -339,6 +339,69 @@ const Admin = () => {
   );
 };
 
+const FilterSelect = ({ value, onChange, label, options }: { value: string; onChange: (v: string) => void; label: string; options: string[] }) => (
+  <Select value={value} onValueChange={onChange}>
+    <SelectTrigger className="h-8 w-36 text-[11px] uppercase"><SelectValue placeholder={label} /></SelectTrigger>
+    <SelectContent>
+      {options.map(o => (
+        <SelectItem key={o} value={o} className="text-[11px] uppercase">{o === "all" ? `All ${label.toLowerCase()}` : o}</SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+);
+
+type Req2 = {
+  id: string; user_id: string | null; kind: string; tier: string | null;
+  name: string; email: string; organization: string | null; message: string | null;
+  status: string; admin_notes: string | null; created_at: string;
+};
+
+const RequestTable = ({
+  title, rows, busy, setStatus, issueSvid,
+}: {
+  title?: string; rows: Req2[]; busy: string | null;
+  setStatus: (id: string, status: string) => void;
+  issueSvid: (target_user_id: string | null, tier: string) => void;
+}) => (
+  <div className="border-b border-border/40 last:border-b-0">
+    {title && (
+      <div className="flex items-center justify-between px-3 py-2 bg-surface/40 border-b border-border/40 font-mono text-[10px] tracking-[0.2em]">
+        <span className="text-primary inline-flex items-center gap-1"><Building2 className="h-3 w-3" />{title}</span>
+        <span className="text-muted-foreground">{rows.length} REQ{rows.length === 1 ? "" : "S"}</span>
+      </div>
+    )}
+    <table className="w-full text-xs font-mono">
+      <thead className="text-[10px] tracking-widest text-muted-foreground border-b border-border/60">
+        <tr>{["KIND","TIER","NAME","EMAIL","ORG","STATUS","ACTIONS"].map(h => <th key={h} className="text-left px-3 py-2">{h}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map(r => (
+          <tr key={r.id} className="border-b border-border/40 hover:bg-surface/40">
+            <td className="px-3 py-2 text-primary uppercase">{r.kind}</td>
+            <td className="px-3 py-2 uppercase">{r.tier ?? "—"}</td>
+            <td className="px-3 py-2 text-foreground">{r.name}</td>
+            <td className="px-3 py-2 text-muted-foreground truncate max-w-[180px]">{r.email}</td>
+            <td className="px-3 py-2 text-muted-foreground truncate max-w-[140px]">{r.organization ?? "—"}</td>
+            <td className="px-3 py-2">
+              <Select value={r.status} onValueChange={(v) => setStatus(r.id, v)}>
+                <SelectTrigger className="h-7 w-32 text-[10px] uppercase"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {["pending","reviewing","approved","denied","revoked"].map(s => <SelectItem key={s} value={s} className="text-[10px] uppercase">{s}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </td>
+            <td className="px-3 py-2">
+              <Button size="sm" variant="hero" disabled={busy === (r.user_id ?? r.id)} onClick={() => issueSvid(r.user_id, r.tier ?? "alpha")}>
+                {busy === r.user_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <><KeyRound className="h-3 w-3 mr-1" />ISSUE SVID</>}
+              </Button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
 const Stat = ({ label, value }: { label: string; value: number | string }) => (
   <div className="bg-background/40 backdrop-blur-sm p-4">
     <div className="text-[10px] tracking-[0.2em] text-muted-foreground">{label}</div>
