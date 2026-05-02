@@ -181,40 +181,54 @@ const Admin = () => {
               <TabsTrigger value="users">USERS</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="requests" className="mt-6">
+            <TabsContent value="requests" className="mt-6 space-y-4">
+              {/* Filter bar */}
+              <div className="panel corner-frame p-3 flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <span className="corner-tl" /><span className="corner-br" />
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                  <Input value={fQuery} onChange={(e) => setFQuery(e.target.value)} placeholder="Search name, email, org, message…" className="h-8 pl-7 text-[11px]" />
+                </div>
+                <FilterSelect value={fStatus} onChange={setFStatus} label="STATUS" options={["all","pending","reviewing","approved","denied","revoked"]} />
+                <FilterSelect value={fKind} onChange={setFKind} label="KIND" options={["all","clearance","initiate","contact","whitepaper"]} />
+                <FilterSelect value={fTier} onChange={setFTier} label="TIER" options={["all","alpha","sigma","omega"]} />
+                <Select value={fTenant} onValueChange={setFTenant}>
+                  <SelectTrigger className="h-8 w-44 text-[11px] uppercase"><Building2 className="h-3 w-3 mr-1 text-primary" /><SelectValue placeholder="TENANT" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all" className="text-[11px] uppercase">All tenants</SelectItem>
+                    {tenants.map(t => <SelectItem key={t} value={t} className="text-[11px]">{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <button
+                  onClick={() => setGroupByTenant(g => !g)}
+                  className={`h-8 px-2 border tracking-widest transition-colors ${groupByTenant ? "border-primary text-primary" : "border-border/60 text-muted-foreground hover:text-primary"}`}
+                >
+                  {groupByTenant ? "GROUPED" : "FLAT"}
+                </button>
+                {hasFilters && (
+                  <button onClick={clearFilters} className="h-8 px-2 border border-border/60 text-muted-foreground hover:text-destructive flex items-center gap-1">
+                    <X className="h-3 w-3" /> CLEAR
+                  </button>
+                )}
+                <span className="ml-auto text-muted-foreground">
+                  <span className="text-primary">{filtered.length}</span> / {requests.length}
+                </span>
+              </div>
+
               <div className="panel corner-frame overflow-hidden">
                 <span className="corner-tl" /><span className="corner-br" />
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs font-mono">
-                    <thead className="text-[10px] tracking-widest text-muted-foreground border-b border-border/60">
-                      <tr>{["KIND","TIER","NAME","EMAIL","ORG","STATUS","ACTIONS"].map(h => <th key={h} className="text-left px-3 py-2">{h}</th>)}</tr>
-                    </thead>
-                    <tbody>
-                      {requests.length === 0 && <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">No requests yet.</td></tr>}
-                      {requests.map(r => (
-                        <tr key={r.id} className="border-b border-border/40 hover:bg-surface/40">
-                          <td className="px-3 py-2 text-primary uppercase">{r.kind}</td>
-                          <td className="px-3 py-2 uppercase">{r.tier ?? "—"}</td>
-                          <td className="px-3 py-2 text-foreground">{r.name}</td>
-                          <td className="px-3 py-2 text-muted-foreground truncate max-w-[180px]">{r.email}</td>
-                          <td className="px-3 py-2 text-muted-foreground truncate max-w-[140px]">{r.organization ?? "—"}</td>
-                          <td className="px-3 py-2">
-                            <Select value={r.status} onValueChange={(v) => setStatus(r.id, v)}>
-                              <SelectTrigger className="h-7 w-32 text-[10px] uppercase"><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                {["pending","reviewing","approved","denied","revoked"].map(s => <SelectItem key={s} value={s} className="text-[10px] uppercase">{s}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                          </td>
-                          <td className="px-3 py-2">
-                            <Button size="sm" variant="hero" disabled={busy === (r.user_id ?? r.id)} onClick={() => issueSvid(r.user_id, r.tier ?? "alpha")}>
-                              {busy === r.user_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <><KeyRound className="h-3 w-3 mr-1" />ISSUE SVID</>}
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  {filtered.length === 0 ? (
+                    <div className="px-3 py-10 text-center text-xs text-muted-foreground font-mono">
+                      {requests.length === 0 ? "No requests yet." : "No requests match the current filters."}
+                    </div>
+                  ) : groupByTenant ? (
+                    groupedFiltered.map(([tenant, rows]) => (
+                      <RequestTable key={tenant} title={tenant} rows={rows} busy={busy} setStatus={setStatus} issueSvid={issueSvid} />
+                    ))
+                  ) : (
+                    <RequestTable rows={filtered} busy={busy} setStatus={setStatus} issueSvid={issueSvid} />
+                  )}
                 </div>
               </div>
             </TabsContent>
