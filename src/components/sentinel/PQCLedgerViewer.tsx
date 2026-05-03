@@ -6,13 +6,18 @@ import { ShieldCheck, Database } from "lucide-react";
 const fmtTs = (t: string) => new Date(t).toISOString().slice(11, 19) + "Z";
 
 const PQCLedgerViewer = () => {
-  const { rows: ledger, loading } = useLiveLedger(60);
+  const { rows: ledger, loading, error } = useLiveLedger(60);
   const [selectedSeq, setSelectedSeq] = useState<number | null>(null);
   const active = ledger.find((l) => l.seq === selectedSeq) ?? ledger[0];
 
   return (
     <section className="bg-surface/60 p-6 lg:col-span-2">
       <ModuleHeader code="I.02" title="PQC_LEDGER_VIEWER" subtitle="ML-DSA-65 signed audit chain · live Postgres replication." />
+      {error && (
+        <div className="mb-3 border border-warning/60 bg-warning/10 p-2.5 font-mono text-[11px] text-warning">
+          ⚠ {error}
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-5 gap-4">
         <div className="lg:col-span-3">

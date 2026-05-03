@@ -4,7 +4,7 @@ import { Database } from "lucide-react";
 const fmtTs = (t: string) => new Date(t).toISOString().slice(11, 23) + "Z";
 
 const Ledger = () => {
-  const { rows: entries, loading } = useLiveLedger(12);
+  const { rows: entries, loading, error } = useLiveLedger(12);
 
   return (
     <section id="ledger" className="relative py-24 border-t border-border/60 bg-surface/30">
@@ -21,6 +21,11 @@ const Ledger = () => {
           </p>
         </div>
 
+        {error && (
+          <div className="mb-4 border border-warning/60 bg-warning/10 p-3 font-mono text-xs text-warning">
+            ⚠ {error}
+          </div>
+        )}
         <div className="panel corner-frame overflow-hidden">
           <span className="corner-tl" /><span className="corner-br" />
           <div className="overflow-x-auto">

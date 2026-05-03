@@ -7,13 +7,16 @@ import { Link } from "react-router-dom";
 const fmtTs = (t: string) => new Date(t).toISOString().slice(0, 19).replace("T", " ");
 
 export const LiveSvidPanel = () => {
-  const { rows, loading } = useLiveSvids(40);
+  const { rows, loading, error } = useLiveSvids(40);
   const { user } = useAuth();
   const now = Date.now();
 
   return (
     <section className="bg-surface/60 p-6 lg:col-span-1">
       <ModuleHeader code="I.05" title="SVID_FLEET" subtitle="Live JWT-SVIDs · svid_tokens · RS256 issued by edge function." />
+      {error && (
+        <div className="mb-3 border border-warning/60 bg-warning/10 p-2 font-mono text-[10px] text-warning">⚠ {error}</div>
+      )}
       {!user && (
         <div className="border border-border bg-background/40 p-4 font-mono text-xs text-muted-foreground">
           // <Link to="/auth" className="text-primary underline">sign in</Link> to view your issued SVIDs · admins see the full fleet
@@ -56,12 +59,15 @@ export const LiveSvidPanel = () => {
 };
 
 export const LiveRequestsPanel = () => {
-  const { rows, loading } = useLiveRequests(20);
+  const { rows, loading, error } = useLiveRequests(20);
   const { user, isAdmin } = useAuth();
 
   return (
     <section className="bg-surface/60 p-6 lg:col-span-1">
       <ModuleHeader code="I.06" title="CLEARANCE_QUEUE" subtitle="Live clearance_requests · tenant onboarding pipeline." />
+      {error && (
+        <div className="mb-3 border border-warning/60 bg-warning/10 p-2 font-mono text-[10px] text-warning">⚠ {error}</div>
+      )}
       {!user && (
         <div className="border border-border bg-background/40 p-4 font-mono text-xs text-muted-foreground">
           // <Link to="/auth" className="text-primary underline">sign in</Link> to track your submissions

@@ -17,7 +17,7 @@ const fmtTs = (t: string) => new Date(t).toISOString().slice(11, 23) + "Z";
 
 const AccessRequestLog = () => {
   const { globalKilled } = useSentinel();
-  const { rows, loading } = useLiveLedger(80);
+  const { rows, loading, error } = useLiveLedger(80);
   const [filter, setFilter] = useState<string>("ALL");
   const [q, setQ] = useState("");
 
@@ -39,6 +39,11 @@ const AccessRequestLog = () => {
   return (
     <section className="bg-surface/60 p-6 lg:col-span-2">
       <ModuleHeader code="I.01" title="ACCESS_REQUEST_LOG" subtitle="Live audit stream · ledger_entries · Postgres realtime." />
+      {error && (
+        <div className="mb-3 border border-warning/60 bg-warning/10 p-2.5 font-mono text-[11px] text-warning">
+          ⚠ {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4 font-mono text-[10px]">
         {(["ALL", "OK", "DENY", "REVOKE", "ERROR"] as const).map((s) => {
