@@ -1,41 +1,10 @@
-import { useEffect, useState } from "react";
+import { useLiveLedger } from "@/hooks/useVaultLive";
+import { Database } from "lucide-react";
 
-type Entry = {
-  seq: number;
-  ts: string;
-  actor: string;
-  action: string;
-  status: "OK" | "DENY" | "REVOKE";
-  hash: string;
-};
-
-const actors = ["svc.api-gateway", "svc.payments", "op.k.malik", "op.r.chen", "svc.ml-trainer", "op.n.alvarez", "svc.kafka-broker"];
-const actions = ["ATTEST", "RENEW_SVID", "ROTATE_KEY", "CROSS_BOUNDARY", "SIGN_PAYLOAD", "REQUEST_SECRET", "EGRESS_PROXY"];
-const statuses: Entry["status"][] = ["OK", "OK", "OK", "OK", "OK", "DENY", "REVOKE"];
-
-const hex = (n: number) =>
-  Array.from({ length: n }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
-
-const make = (seq: number): Entry => ({
-  seq,
-  ts: new Date().toISOString().slice(11, 23) + "Z",
-  actor: actors[Math.floor(Math.random() * actors.length)],
-  action: actions[Math.floor(Math.random() * actions.length)],
-  status: statuses[Math.floor(Math.random() * statuses.length)],
-  hash: `0x${hex(16)}`,
-});
+const fmtTs = (t: string) => new Date(t).toISOString().slice(11, 23) + "Z";
 
 const Ledger = () => {
-  const [entries, setEntries] = useState<Entry[]>(() =>
-    Array.from({ length: 8 }, (_, i) => make(298441000 - i))
-  );
-
-  useEffect(() => {
-    const i = setInterval(() => {
-      setEntries((prev) => [make(prev[0].seq + 1), ...prev].slice(0, 12));
-    }, 1800);
-    return () => clearInterval(i);
-  }, []);
+  const { rows: entries, loading } = useLiveLedger(12);
 
   return (
     <section id="ledger" className="relative py-24 border-t border-border/60 bg-surface/30">
@@ -48,7 +17,7 @@ const Ledger = () => {
             </h2>
           </div>
           <p className="max-w-sm font-mono text-xs text-muted-foreground">
-            Live append-only feed. Every entry is Dilithium-signed. Block height advances every ~1.8s.
+            Live append-only feed from <code className="text-primary">ledger_entries</code>. Every row is ML-DSA-65 signed and hash-chained to its predecessor.
           </p>
         </div>
 
@@ -62,28 +31,31 @@ const Ledger = () => {
                 <div className="col-span-3">PRINCIPAL</div>
                 <div className="col-span-2">ACTION</div>
                 <div className="col-span-1">STATE</div>
-                <div className="col-span-3">LATTICE_SIG</div>
+                <div className="col-span-3">CHAIN_HASH</div>
               </div>
               <div className="divide-y divide-border/40 max-h-[480px] overflow-hidden">
+                {loading && <div className="px-4 py-8 font-mono text-xs text-muted-foreground text-center">// connecting to ledger…</div>}
+                {!loading && entries.length === 0 && (
+                  <div className="px-4 py-10 font-mono text-xs text-muted-foreground text-center flex flex-col items-center gap-3">
+                    <Database className="h-5 w-5 text-primary" />
+                    <span>// genesis block — no audit entries committed yet.<br/>Submit a clearance request or issue an SVID to seal the first block.</span>
+                  </div>
+                )}
                 {entries.map((e, i) => (
-                  <div
-                    key={e.seq}
+                  <div key={e.seq}
                     className="grid grid-cols-12 gap-2 px-4 py-2.5 font-mono text-xs items-center hover:bg-primary/5 transition-colors"
-                    style={{ opacity: i === 0 ? 1 : Math.max(0.45, 1 - i * 0.06) }}
-                  >
-                    <div className="col-span-1 text-muted-foreground">#{e.seq.toString().slice(-6)}</div>
-                    <div className="col-span-2 text-foreground">{e.ts}</div>
+                    style={{ opacity: i === 0 ? 1 : Math.max(0.45, 1 - i * 0.06) }}>
+                    <div className="col-span-1 text-muted-foreground">#{String(e.seq).slice(-6)}</div>
+                    <div className="col-span-2 text-foreground">{fmtTs(e.ts)}</div>
                     <div className="col-span-3 text-primary-glow truncate">{e.actor}</div>
                     <div className="col-span-2 text-foreground">{e.action}</div>
                     <div className="col-span-1">
                       <span className={
                         e.status === "OK" ? "text-success" :
                         e.status === "DENY" ? "text-warning" : "text-destructive"
-                      }>
-                        {e.status === "OK" ? "✓" : e.status === "DENY" ? "✕" : "⊘"} {e.status}
-                      </span>
+                      }>{e.status}</span>
                     </div>
-                    <div className="col-span-3 text-muted-foreground truncate">{e.hash}</div>
+                    <div className="col-span-3 text-muted-foreground truncate">{e.hash.slice(0, 18)}…</div>
                   </div>
                 ))}
               </div>
