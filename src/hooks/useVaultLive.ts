@@ -56,7 +56,7 @@ export function useLiveLedger(limit = 60) {
       }
     })();
     const ch = supabase
-      .channel("ledger-live")
+      .channel(`ledger-live-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "ledger_entries" }, (p) => {
         setRows((prev) => [p.new as LiveLedgerRow, ...prev].slice(0, limit));
       })
@@ -80,7 +80,7 @@ export function useLiveSvids(limit = 80) {
       if (active) { setRows((data ?? []) as LiveSvidRow[]); setLoading(false); }
     })();
     const ch = supabase
-      .channel("svid-live")
+      .channel(`svid-live-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "svid_tokens" }, () => {
         supabase.from("svid_tokens").select("id,user_id,spiffe_id,audience,tier,issued_at,expires_at,revoked,revoked_at")
           .order("issued_at", { ascending: false }).limit(limit).then(({ data }) => {
@@ -107,7 +107,7 @@ export function useLiveRequests(limit = 60) {
       if (active) { setRows((data ?? []) as LiveRequestRow[]); setLoading(false); }
     })();
     const ch = supabase
-      .channel("req-live")
+      .channel(`req-live-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "clearance_requests" }, () => {
         supabase.from("clearance_requests").select("id,kind,tier,name,email,organization,status,created_at")
           .order("created_at", { ascending: false }).limit(limit).then(({ data }) => {
