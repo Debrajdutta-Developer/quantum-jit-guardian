@@ -49,6 +49,7 @@ const IntelDeck = () => {
           <QuantumKeyRotation />
           <LiveSvidPanel />
           <LiveRequestsPanel />
+          <RealtimeDiagnostics />
         </div>
       </div>
     </section>
