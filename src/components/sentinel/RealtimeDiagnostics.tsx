@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
+import { Activity } from "lucide-react";
 import { ModuleHeader } from "./HotTokenForge";
 import { useRealtimeDiagnostics } from "@/hooks/useRealtimeDiagnostics";
-import { Activity } from "lucide-react";
 
 const fmtAgo = (t: number | null) => {
   if (!t) return "—";
@@ -19,9 +20,16 @@ const statusColor = (s: string) => {
 
 const RealtimeDiagnostics = () => {
   const channels = useRealtimeDiagnostics();
-  // re-render every second so "ago" stays fresh
-  const tickHook = useTick();
-  void tickHook;
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const lastEvent = channels.reduce<number | null>(
+    (a, c) => (c.lastEventAt && (!a || c.lastEventAt > a) ? c.lastEventAt : a),
+    null,
+  );
 
   return (
     <section className="bg-surface/60 p-6 lg:col-span-2">
@@ -39,9 +47,7 @@ const RealtimeDiagnostics = () => {
         </div>
         <div className="bg-background/40 p-3">
           <div className="text-muted-foreground tracking-widest text-[10px]">LAST_EVENT</div>
-          <div className="text-primary-glow text-sm font-light mt-2">
-            {fmtAgo(channels.reduce<number | null>((a, c) => (c.lastEventAt && (!a || c.lastEventAt > a) ? c.lastEventAt : a), null))}
-          </div>
+          <div className="text-primary-glow text-sm font-light mt-2">{fmtAgo(lastEvent)}</div>
         </div>
       </div>
       <div className="border border-border bg-background/40 max-h-[260px] overflow-auto divide-y divide-border/40">
@@ -67,14 +73,5 @@ const RealtimeDiagnostics = () => {
     </section>
   );
 };
-
-import { useEffect, useState } from "react";
-function useTick() {
-  const [, set] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => set((n) => n + 1), 1000);
-    return () => clearInterval(id);
-  }, []);
-}
 
 export default RealtimeDiagnostics;
