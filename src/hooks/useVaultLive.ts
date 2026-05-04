@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { diag } from "./useRealtimeDiagnostics";
 
 export type LiveLedgerRow = {
   seq: number;
@@ -112,6 +113,7 @@ function useLiveTable<T>(opts: {
 
     const channelName = `${tag}-${Math.random().toString(36).slice(2, 10)}`;
     console.log(`[useVaultLive:${tag}] creating channel`, channelName);
+    diag.register(tag, channelName);
 
     // IMPORTANT: all .on() calls must be registered before .subscribe()
     const channel = supabase.channel(channelName);
@@ -122,6 +124,7 @@ function useLiveTable<T>(opts: {
         { event: "INSERT", schema: "public", table } as never,
         (payload: { new: T }) => {
           console.log(`[useVaultLive:${tag}] INSERT`, payload);
+          diag.markEvent(channelName);
           setRows((prev) => [payload.new, ...prev].slice(0, limit));
         },
       );
@@ -131,6 +134,7 @@ function useLiveTable<T>(opts: {
         { event: "*", schema: "public", table } as never,
         (payload: unknown) => {
           console.log(`[useVaultLive:${tag}] change`, payload);
+          diag.markEvent(channelName);
           void refetch();
         },
       );
@@ -138,6 +142,7 @@ function useLiveTable<T>(opts: {
 
     channel.subscribe((status, err) => {
       console.log(`[useVaultLive:${tag}] status:`, status, err ?? "");
+      diag.setStatus(channelName, status);
       if (!active) return;
       if (status === "SUBSCRIBED") {
         setError(null);
@@ -146,7 +151,6 @@ function useLiveTable<T>(opts: {
       } else if (status === "TIMED_OUT") {
         setError("Realtime connection timed out — live updates paused.");
       } else if (status === "CLOSED") {
-        // closed is expected on unmount; only surface when unexpected
         console.log(`[useVaultLive:${tag}] channel closed`);
       }
     });
@@ -159,6 +163,7 @@ function useLiveTable<T>(opts: {
       const ch = channelRef.current;
       channelRef.current = null;
       guardRef.current = false;
+      diag.remove(channelName);
       if (ch) {
         try {
           supabase.removeChannel(ch);
