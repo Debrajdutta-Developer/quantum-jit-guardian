@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { diag } from "./useRealtimeDiagnostics";
 
 export type LiveLedgerRow = {
   seq: number;
