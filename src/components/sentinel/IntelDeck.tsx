@@ -5,6 +5,7 @@ import OperatorBaseline from "./OperatorBaseline";
 import ThreatIntelFeed from "./ThreatIntelFeed";
 import QuantumKeyRotation from "./QuantumKeyRotation";
 import { LiveSvidPanel, LiveRequestsPanel } from "./LiveBackendPanels";
+import RealtimeDiagnostics from "./RealtimeDiagnostics";
 import { useSentinel } from "./SentinelState";
 import { Button } from "@/components/ui/button";
 import { AlertOctagon } from "lucide-react";
