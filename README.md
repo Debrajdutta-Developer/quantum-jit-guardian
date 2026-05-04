@@ -1,3 +1,4 @@
-# Welcome to your Lovable project
+# Welcome to my project
+# created by Debraj Dutta 
 
-TODO: Document your project here
+ Document your project here
