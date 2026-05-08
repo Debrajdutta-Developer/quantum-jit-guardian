@@ -27,6 +27,7 @@ const initialSteps: Step[] = [
   { key: "verify-row", label: "Verify SVID row persisted in svid_tokens", status: "pending" },
   { key: "ledger", label: "Sign ledger entry via sign-ledger-entry", status: "pending" },
   { key: "verify-ledger", label: "Verify ledger entry persisted with PQC signature", status: "pending" },
+  { key: "pqc-verify", label: "Re-verify PQC signature client-side (ML-DSA-65)", status: "pending" },
   { key: "chain", label: "Verify hash chain integrity (prev_hash linkage)", status: "pending" },
 ];
 
