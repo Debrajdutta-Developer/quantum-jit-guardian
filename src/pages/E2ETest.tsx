@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, PlayCircle } from "lucide-react";
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa";
 
 type StepStatus = "pending" | "running" | "ok" | "fail";
 type Step = {
