@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, PlayCircle } from "lucide-react";
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 
 type StepStatus = "pending" | "running" | "ok" | "fail";
 type Step = {
@@ -26,6 +27,7 @@ const initialSteps: Step[] = [
   { key: "verify-row", label: "Verify SVID row persisted in svid_tokens", status: "pending" },
   { key: "ledger", label: "Sign ledger entry via sign-ledger-entry", status: "pending" },
   { key: "verify-ledger", label: "Verify ledger entry persisted with PQC signature", status: "pending" },
+  { key: "pqc-verify", label: "Re-verify PQC signature client-side (ML-DSA-65)", status: "pending" },
   { key: "chain", label: "Verify hash chain integrity (prev_hash linkage)", status: "pending" },
 ];
 
@@ -158,6 +160,52 @@ const E2ETest = () => {
         if (!data.pqc_signature || data.pqc_signature.length < 32) throw new Error("Missing/short PQC signature");
         if (!/^[0-9a-f]{64}$/.test(data.hash)) throw new Error("Hash is not a 64-char hex SHA-256");
         return { seq: data.seq, sigBytes: Math.floor(data.pqc_signature.length * 0.75), narrative: data.ai_narrative };
+      });
+
+      await runStep("pqc-verify", async () => {
+        const { data, error } = await supabase
+          .from("ledger_entries")
+          .select("ts,actor,action,status,payload,prev_hash,pqc_signature,pqc_public_key,pqc_algorithm")
+          .eq("seq", ledgerResp.entry.seq)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) throw new Error("Ledger row not found for PQC verification");
+        if (!data.pqc_public_key) throw new Error("Row has no pqc_public_key — cannot verify");
+        if (data.pqc_algorithm !== "ML-DSA-65") throw new Error(`Unsupported alg ${data.pqc_algorithm}`);
+
+        // Reconstruct the exact canonical message signed by the edge function:
+        // JSON.stringify({ ts, actor, action, status, payload, prev: prevHash })
+        const canonical = JSON.stringify({
+          ts: data.ts,
+          actor: data.actor,
+          action: data.action,
+          status: data.status,
+          payload: data.payload,
+          prev: data.prev_hash,
+        });
+        const msg = new TextEncoder().encode(canonical);
+
+        const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+        const pk = fromB64(data.pqc_public_key);
+        const sig = fromB64(data.pqc_signature);
+
+        const ok = ml_dsa65.verify(pk, msg, sig);
+        if (!ok) throw new Error("ML-DSA-65 signature verification FAILED on client");
+
+        // Negative control: tamper one byte and ensure verification flips to false
+        const tampered = new Uint8Array(msg);
+        tampered[0] ^= 0x01;
+        const tamperedOk = ml_dsa65.verify(pk, tampered, sig);
+        if (tamperedOk) throw new Error("Verifier accepted tampered message — broken oracle");
+
+        return {
+          algorithm: data.pqc_algorithm,
+          msg_bytes: msg.length,
+          pk_bytes: pk.length,
+          sig_bytes: sig.length,
+          verified: true,
+          tamper_rejected: !tamperedOk,
+        };
       });
 
       await runStep("chain", async () => {
