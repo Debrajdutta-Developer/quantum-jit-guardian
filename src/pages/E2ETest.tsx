@@ -208,6 +208,7 @@ const E2ETest = () => {
         };
       });
 
+      await runStep("chain", async () => {
         const { data, error } = await supabase
           .from("ledger_entries")
           .select("seq,hash,prev_hash")
