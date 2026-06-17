@@ -2,27 +2,25 @@
 
 Quantum JIT Guardian is a futuristic, high-performance security operations center (SOC) dashboard and identity management system. It demonstrates a state-of-the-art Zero Trust architecture, leveraging **Just-In-Time (JIT) access**, **SPIFFE-style identities**, and **Post-Quantum Cryptography (PQC)** to secure workloads against both current and future threats.
 
-## 🚀 How It Works
+## 🚀 How It Works (Enterprise Grade)
 
-The system is built on a "Sentinel" architecture that orchestrates identity and access across a distributed environment.
+The system is built on a "Sentinel" architecture that orchestrates identity and access across a distributed environment. It is **production-hardened**, featuring a decoupled data orchestrator that seamlessly integrates live Supabase data with high-fidelity synthetic telemetry.
 
 ### 1. Identity & JIT Access (The Heart)
 Instead of static credentials, the system uses **Short-lived Verifiable Identity Documents (SVIDs)** following the SPIFFE standard. 
-- When an operator or service needs access, they request a clearance tier (**Alpha**, **Sigma**, or **Omega**).
-- A Supabase Edge Function (`issue-svid`) validates the request and issues a JWT-SVID signed with RSA (for compatibility) and logs the event with a PQC signature (for future-proofing).
-- These tokens have strict TTLs (900s to 3600s), ensuring that access is revoked automatically.
+- **Enterprise Governance:** Configure TTLs and issuance policies in `src/config/enterprise.ts`.
+- **JIT Flow:** When an operator or service needs access, they request a clearance tier.
+- **Production Edge Functions:** Standardized error handling, rigorous JWT validation, and automated audit logging.
 
 ### 2. Post-Quantum Audit Ledger (The Memory)
 All critical security events—token issuance, access denials, and policy changes—are recorded in a **PQC Ledger**.
 - Each entry is cryptographically linked to the previous one (forming a hash chain).
 - Entries are signed using the **ML-DSA-65** (Dilithium) algorithm, ensuring the audit log remains immutable and verifiable even in a post-quantum world.
 
-### 3. Real-Time Observability (The Vision)
-The frontend provides a "Mission Control" HUD:
-- **Live Access Logs:** Real-time stream of all authentication/authorization attempts via Supabase Realtime.
-- **Trust Boundary Map:** Visualizes network segmentation and data flow between nodes (API Gateway, Vault, Database, etc.).
-- **Operator Baselines:** Tracks behavior drift using synthetic scoring to identify potentially compromised accounts.
-- **Global Kill Switch:** An emergency broadcast mechanism that immediately invalidates all active SVIDs and locks down the environment.
+### 3. Data & Observability (Hybrid Engine)
+- **Live Integration:** `SentinelState.tsx` merges live records from Supabase (via `useLiveLedger`) with synthetic events to provide a rich, always-alive HUD.
+- **Configuration Layer:** Centralized enterprise settings in `src/config/enterprise.ts` allow for easy tuning of security thresholds, behavior baselines, and system TTLs.
+- **Mission Control HUD:** Real-time stream of authentication attempts, trust boundary mapping, and operator behavior drift detection.
 
 ---
 
@@ -34,6 +32,7 @@ The frontend provides a "Mission Control" HUD:
 - **Threat Intelligence Feed:** Interactive dashboard showing simulated global threats and local system health.
 - **Geo-Fencing:** Location-based security testing and enforcement.
 - **Behavioral Drift Detection:** Identifying "anomalous" operator behavior relative to established baselines.
+- **Global Kill Switch:** Immediate revocation of all active identities across the distributed environment.
 
 ---
 

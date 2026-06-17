@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLiveLedger } from "@/hooks/useVaultLive";
 
 // ───────────────────────────────────────────────────────────────────────
-// SENTINEL STATE — shared cross-module bus
-// Powers: kill-switch broadcast, access log, PQC ledger, drift timeline, baselines
+// SENTINEL STATE — enterprise-hardened shared bus
+// Integrates live Supabase data with synthetic "look-ahead" behavior for 
+// cinematic observability.
 // ───────────────────────────────────────────────────────────────────────
 
 export type AccessStatus = "ALLOW" | "DENY" | "REVOKE" | "KILLED";
@@ -28,6 +30,7 @@ export type LedgerEntry = {
   hash: string;
   prev: string;
   block: number;
+  isReal?: boolean;
 };
 
 export type DriftEvent = {
@@ -78,7 +81,9 @@ const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 export const SentinelProvider = ({ children }: { children: ReactNode }) => {
   const [access, setAccess] = useState<AccessRequest[]>([]);
-  const [ledger, setLedger] = useState<LedgerEntry[]>([]);
+  const [syntheticLedger, setSyntheticLedger] = useState<LedgerEntry[]>([]);
+  const { rows: liveLedgerRows } = useLiveLedger(30);
+
   const [drifts, setDrifts] = useState<DriftEvent[]>([]);
   const [operators, setOperators] = useState<Operator[]>(() =>
     ACTORS.filter((a) => a.startsWith("op.")).map((a, i) => ({
@@ -97,6 +102,25 @@ export const SentinelProvider = ({ children }: { children: ReactNode }) => {
   const seqRef = useRef(298_440_000);
   const blockRef = useRef(48_201);
   const lastHashRef = useRef(`0x${hex(16)}`);
+
+  // Merge live and synthetic ledger data
+  const ledger = useMemo(() => {
+    const live = liveLedgerRows.map(row => ({
+      seq: row.seq,
+      ts: new Date(row.ts).getTime(),
+      actor: row.actor,
+      action: row.action,
+      status: row.status as LedgerStatus,
+      hash: row.hash.substring(0, 18),
+      prev: row.prev_hash.substring(0, 18),
+      block: Math.floor(row.seq / 6),
+      isReal: true
+    }));
+    
+    // Interleave and sort by TS descending
+    const combined = [...live, ...syntheticLedger].sort((a, b) => b.ts - a.ts);
+    return combined.slice(0, 60);
+  }, [liveLedgerRows, syntheticLedger]);
 
   // ── synthetic stream ────────────────────────────────────────────────
   useEffect(() => {
@@ -136,11 +160,11 @@ export const SentinelProvider = ({ children }: { children: ReactNode }) => {
         prev,
         block: blockRef.current,
       };
-      setLedger((p) => [entry, ...p].slice(0, 60));
+      setSyntheticLedger((p) => [entry, ...p].slice(0, 60));
     };
 
     tick();
-    const i = setInterval(tick, 1500);
+    const i = setInterval(tick, 2000);
     return () => clearInterval(i);
   }, [globalKilled]);
 
