@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import HackerBackdrop from "@/components/sentinel/HackerBackdrop";
-import { Shield, ArrowLeft } from "lucide-react";
+import { Shield, ArrowLeft, Loader2 } from "lucide-react";
 
 const credSchema = z.object({
   email: z.string().trim().email("Invalid email").max(320),
@@ -32,12 +32,17 @@ const Auth = () => {
     setBusy(true);
     try {
       if (mode === "up") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email, password, options: { emailRedirectTo: window.location.origin + "/admin" },
         });
         if (error) throw error;
-        toast.success("Identity provisioned. Routing…");
-        nav("/admin");
+        
+        if (data.session) {
+          toast.success("Identity provisioned. Routing…");
+          nav("/admin");
+        } else {
+          toast.success("Registration successful! Check your email for a confirmation link.");
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -102,7 +107,7 @@ const Auth = () => {
                     <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="•••••••••" />
                   </div>
                   <Button variant="hero" className="w-full" disabled={busy} onClick={() => submit(mode)}>
-                    {mode === "in" ? "AUTHENTICATE" : "PROVISION_IDENTITY"}
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : (mode === "in" ? "AUTHENTICATE" : "PROVISION_IDENTITY")}
                   </Button>
                 </TabsContent>
               ))}
