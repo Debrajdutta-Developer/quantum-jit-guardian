@@ -26,6 +26,13 @@ export const ENTERPRISE_CONFIG = {
     AUTO_MITIGATION: false, // Set to true to enable automated kill-switch
   },
 
+  // Integrations
+  CLOUD_IAM: {
+    AWS_WEBHOOK_URL: "https://api.aws.internal/iam/emergency-revoke",
+    GCP_WEBHOOK_URL: "https://api.gcp.internal/iam/flush",
+    K8S_MESH_URL: "https://istio.internal/mesh/isolate",
+  },
+
   // Observability
   HUD: {
     REFRESH_RATE_MS: 1500,

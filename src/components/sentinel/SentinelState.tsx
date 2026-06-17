@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLiveLedger } from "@/hooks/useVaultLive";
+import { supabase } from "@/integrations/supabase/client";
 
 // ───────────────────────────────────────────────────────────────────────
 // SENTINEL STATE — enterprise-hardened shared bus
@@ -195,10 +196,33 @@ export const SentinelProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [drifts]);
 
-  const triggerKillSwitch = useCallback(() => {
+  const triggerKillSwitch = useCallback(async (reason?: string) => {
+    // 1. Instantly update UI for the cinematic effect (HUD changes instantly)
     setGlobalKilled(true);
     setKillCount((c) => c + 1);
     setOperators((prev) => prev.map((o) => ({ ...o, killed: true })));
+
+    // 2. Fire the real enterprise backend edge function
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      
+      if (token) {
+        // We do not await this heavily to avoid blocking the UI thread
+        supabase.functions.invoke('global-kill-switch', {
+          body: { reason: reason ?? "SOC Terminal Manual Override" },
+        }).then(({ error }) => {
+          if (error) {
+            console.warn("Backend Kill Switch Authorization Failed:", error);
+            // In a real system, you might show a toast here if they lack admin clearance
+          } else {
+            console.log("Enterprise Backend: Global Kill Switch Engaged. All identities revoked.");
+          }
+        });
+      }
+    } catch (e) {
+      console.error("Failed to communicate with Kill Switch broker", e);
+    }
   }, []);
 
   const resetKillSwitch = useCallback(() => {
