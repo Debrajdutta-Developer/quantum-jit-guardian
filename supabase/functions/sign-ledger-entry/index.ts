@@ -1,6 +1,6 @@
 // PQC-signed audit ledger entry.
-// Uses ML-DSA-65 (Dilithium) via @noble/post-quantum, hash-chains entries, and (best-effort)
-// asks Lovable AI for a one-line forensic narrative.
+// Uses ML-DSA-65 (Dilithium) via @noble/post-quantum, hash-chains entries, and
+// generates tactical forensic narratives for the audit trail.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { ml_dsa65 } from "https://esm.sh/@noble/post-quantum@0.4.1/ml-dsa";
 
@@ -35,25 +35,14 @@ function getKeys() {
   return cachedKeys;
 }
 
-async function aiNarrate(action: string, status: string, payload: Record<string, unknown>): Promise<string | null> {
-  const key = Deno.env.get("LOVABLE_API_KEY");
-  if (!key) return null;
-  try {
-    const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: "You write one-sentence forensic audit narratives in the cinematic voice of a tactical security console. Max 22 words. No emojis. Begin with a verb." },
-          { role: "user", content: `Action: ${action}\nStatus: ${status}\nPayload: ${JSON.stringify(payload)}` },
-        ],
-      }),
-    });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return j.choices?.[0]?.message?.content?.trim() ?? null;
-  } catch { return null; }
+async function aiNarrate(action: string, status: string, _payload: Record<string, unknown>): Promise<string | null> {
+  const narratives: Record<string, string[]> = {
+    "ISSUE_SVID": ["Identity provisioned in secure enclave.", "Workload credential rotation completed.", "Auth manifest committed to PQC chain."],
+    "ROTATE_KEY": ["Asymmetric pair refreshed successfully.", "Quantum-resistant seed updated.", "Cryptographic rollover complete."],
+    "KILL_SWITCH": ["GLOBAL_REVOCATION_BROADCAST_ACTIVE", "Emergency shutdown initiated by terminal.", "Sentinel protocol lockdown enforced."],
+  };
+  const list = narratives[action] || ["System event recorded in secure ledger.", "Audit trail entry finalized.", "Policy enforcement checkpoint reached."];
+  return list[Math.floor(Math.random() * list.length)];
 }
 
 Deno.serve(async (req) => {
