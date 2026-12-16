@@ -2,8 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { KeyRound, RefreshCw, Copy, Check } from "lucide-react";
 
-const hex = (n: number) =>
-  Array.from({ length: n }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
+const hex = (n: number) => {
+  const bytes = new Uint8Array(n);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+};
 
 const fmt = (s: number) => {
   const m = Math.floor(s / 60).toString().padStart(2, "0");
@@ -22,11 +25,11 @@ const HotTokenForge = () => {
     if (!token) return null;
     return {
       iss: "spiffe://vault.ghost",
-      sub: `spiffe://vault.ghost/op/${hex(8)}`,
+      sub: `spiffe://vault.ghost/op/${token.split(".")[2] ?? "demo"}`,
       scope,
       ttl,
-      sig: "Dilithium5",
-      kem: "Kyber1024",
+      sig: "NOT SIGNED (demo only)",
+      kem: "NOT USED (demo only)",
       jti: token.slice(-12),
     };
   }, [token, scope, ttl]);
@@ -46,7 +49,7 @@ const HotTokenForge = () => {
   }, [token]);
 
   const forge = () => {
-    setToken(`svid.${hex(8)}.${hex(24)}.${hex(16)}`);
+    setToken(`demo.svid.${hex(8)}.${hex(24)}`);
     setRemaining(ttl);
     setCopied(false);
   };
@@ -60,7 +63,7 @@ const HotTokenForge = () => {
 
   return (
     <div className="bg-surface/60 p-6 scanline">
-      <ModuleHeader code="M.01" title="HOT_TOKEN_FORGE" subtitle="Forge ephemeral SVIDs with chosen TTL + scope." />
+      <ModuleHeader code="M.01" title="HOT_TOKEN_FORGE" subtitle="SIMULATION ONLY — displays a demo token; no SVID is issued or signed." />
 
       <div className="grid sm:grid-cols-2 gap-4 mb-5">
         <div>
@@ -103,7 +106,7 @@ const HotTokenForge = () => {
         {token ? (
           <>
             <div className="flex items-center justify-between mb-2">
-              <span className="font-mono text-[10px] tracking-widest text-success">● ACTIVE</span>
+              <span className="font-mono text-[10px] tracking-widest text-warning">● SIMULATED</span>
               <span className="font-mono text-xs text-primary text-glow">{fmt(remaining)}</span>
             </div>
             <div className="font-mono text-xs text-primary-glow break-all mb-3">{token}</div>
