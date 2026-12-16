@@ -1,81 +1,103 @@
-# Quantum JIT Guardian 🛡️⚛️
+# Quantum JIT Guardian
+## Identity, Just-in-Time Access & Post-Quantum Security Research
 
-Quantum JIT Guardian is a futuristic, high-performance security operations center (SOC) dashboard and identity management system. It demonstrates a state-of-the-art Zero Trust architecture, leveraging **Just-In-Time (JIT) access**, **SPIFFE-style identities**, and **Post-Quantum Cryptography (PQC)** to secure workloads against both current and future threats.
+Quantum JIT Guardian is a web-based research prototype exploring identity-centric access workflows, just-in-time (JIT) authorization concepts, audit visualization, and post-quantum cryptography themes.
 
-## 🚀 How It Works (Enterprise Grade)
+The project combines a React/TypeScript interface with Supabase integration points. It is intended to communicate and experiment with security architecture concepts. A dashboard visualization, synthetic event, or UI control must not be interpreted as evidence that a production identity provider, cryptographic signing service, or distributed enforcement system is operating.
 
-The system is built on a "Sentinel" architecture that orchestrates identity and access across a distributed environment. It is **production-hardened**, featuring a decoupled data orchestrator that seamlessly integrates live Supabase data with high-fidelity synthetic telemetry.
+## Research themes
 
-### 1. Identity & JIT Access (The Heart)
-Instead of static credentials, the system uses **Short-lived Verifiable Identity Documents (SVIDs)** following the SPIFFE standard. 
-- **Enterprise Governance:** Configure TTLs and issuance policies in `src/config/enterprise.ts`.
-- **JIT Flow:** When an operator or service needs access, they request a clearance tier.
-- **Production Edge Functions:** Standardized error handling, rigorous JWT validation, and automated audit logging.
+### Identity and JIT access
+- Clearance-tier and time-limited access concepts
+- Workload identity and SPIFFE-inspired terminology
+- Access request and approval workflow visualization
+- Identity lifecycle and revocation concepts
 
-### 2. Post-Quantum Audit Ledger (The Memory)
-All critical security events—token issuance, access denials, and policy changes—are recorded in a **PQC Ledger**.
-- Each entry is cryptographically linked to the previous one (forming a hash chain).
-- Entries are signed using the **ML-DSA-65** (Dilithium) algorithm, ensuring the audit log remains immutable and verifiable even in a post-quantum world.
+### Audit integrity and post-quantum cryptography
+- Hash-linked audit-record visualization
+- Research integration points for post-quantum signature algorithms
+- UI concepts for verification status and audit history
 
-### 3. Data & Observability (Hybrid Engine)
-- **Live Integration:** `SentinelState.tsx` merges live records from Supabase (via `useLiveLedger`) with synthetic events to provide a rich, always-alive HUD.
-- **Configuration Layer:** Centralized enterprise settings in `src/config/enterprise.ts` allow for easy tuning of security thresholds, behavior baselines, and system TTLs.
-- **Mission Control HUD:** Real-time stream of authentication attempts, trust boundary mapping, and operator behavior drift detection.
+Cryptographic claims depend on the actual implementation, key lifecycle, algorithm configuration, and independent test vectors. The interface alone does not establish cryptographic assurance or tamper-proof storage.
 
----
+### Observability and simulation
+- Operator activity and trust-boundary visualizations
+- Security event and threat-feed presentation
+- Synthetic telemetry for demonstration and interface testing
+- Supabase-backed data paths where configured
 
-## 🛠️ What It Works (Features)
+Synthetic records are demonstration data and must remain clearly distinguished from real operational telemetry.
 
-- **Identity Orchestration:** Automated issuance of SPIFFE-compatible SVIDs.
-- **Multi-Tier Clearance:** Granular access levels (Alpha, Sigma, Omega) with varying permissions and TTLs.
-- **Quantum-Resistant Auditing:** Long-term integrity for security logs using ML-DSA.
-- **Threat Intelligence Feed:** Interactive dashboard showing simulated global threats and local system health.
-- **Geo-Fencing:** Location-based security testing and enforcement.
-- **Behavioral Drift Detection:** Identifying "anomalous" operator behavior relative to established baselines.
-- **Global Kill Switch:** Immediate revocation of all active identities across the distributed environment.
+## Technology
 
----
+- React 18
+- TypeScript
+- Vite
+- Tailwind CSS
+- Supabase (Auth, Postgres, Realtime, and Edge Functions where configured)
+- Web Crypto API and post-quantum library integration points
+- TanStack Query
 
-## 🏢 Enterprise Implementation Guide
+## Local development
 
-How a software company can implement this architecture in their own stack:
+Requirements: a supported Node.js runtime and npm.
 
-### Step 1: Transition to Workload Identity (SPIRE)
-Stop using static API keys. Implement **SPIRE** (the SPIFFE Runtime Environment) to automatically issue short-lived certificates to your microservices. Use these identities for mTLS and internal API authentication.
+```bash
+git clone https://github.com/Debrajdutta-Developer/quantum-jit-guardian.git
+cd quantum-jit-guardian
+npm install
+```
 
-### Step 2: Implement JIT Governance
-Move from "Always-On" permissions to **Just-In-Time access**. 
-- Users/Services should have zero standing permissions. 
-- Use an orchestration layer (like the one in this project) to grant temporary roles based on verified requests and multi-factor authentication.
+Create a local `.env` file using the committed template:
 
-### Step 3: PQC Audit Readiness
-Audit logs are often required to be kept for years. To protect them against "Harvest Now, Decrypt Later" attacks, start dual-signing your logs.
-- Sign with a standard algorithm (RSA/ECDSA) for current compliance.
-- Sign with a Post-Quantum algorithm (like Dilithium) to ensure the log's integrity for the next 10-20 years.
+```bash
+cp .env.example .env
+```
 
-### Step 4: Centralized Kill Switch
-Implement a global revocation bus. When a breach is detected, your system should be able to broadcast a "REVOKE" signal that all services (API Gateways, Load Balancers, Databases) can ingest to immediately block a specific identity or tier.
+Set the Supabase project values in the local file. Use only a publishable/anon client key in browser-exposed variables. Never place a Supabase service-role key, database password, private signing key, or other server secret in a `VITE_*` variable.
 
----
+Start the development server:
 
-## 💻 Tech Stack
+```bash
+npm run dev
+```
 
-- **Frontend:** React 18, Vite, TypeScript, Tailwind CSS.
-- **UI Components:** Radix UI, Shadcn UI, Lucide Icons, Recharts.
-- **Backend/Infrastructure:** Supabase (Auth, Postgres, Realtime, Edge Functions).
-- **Cryptography:** `@noble/post-quantum` (ML-DSA), Web Crypto API (RSA).
-- **State Management:** TanStack Query (React Query) + Custom Context Providers.
+Run available checks:
 
-## 🏁 Getting Started
+```bash
+npm run lint
+npm test
+npm run build
+```
 
-1. **Clone the repo.**
-2. **Install dependencies:** `npm install`
-3. **Setup Supabase:** 
-   - Create a new project on [Supabase](https://supabase.com/).
-   - Run the migrations found in `supabase/migrations`.
-   - Set up the Edge Functions in `supabase/functions`.
-4. **Environment Variables:** Create a `.env` file with your `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-5. **Run local dev:** `npm run dev`
+Review the package scripts before assuming that a check covers backend, cryptographic, or deployment behavior.
 
----
-*Created by Debraj Dutta*
+## Repository structure
+
+- `src/components/sentinel/` — identity, access, audit, and dashboard interface components
+- `src/components/ui/` — reusable UI components
+- `src/integrations/supabase/` — Supabase client and generated types
+- `src/` — application source
+- `public/` — static assets
+- `.env.example` — local configuration template
+
+## Security boundaries
+
+- Use only test accounts and Supabase projects you own or are authorized to administer.
+- Keep `.env` out of version control; the repository ignores local environment files.
+- Do not put service-role credentials or private cryptographic keys in frontend code.
+- Treat simulated threat feeds and demo events as synthetic.
+- Validate authorization and revocation on trusted server-side components, not only in the browser.
+- Do not describe a UI workflow as production enforcement without independently verifying the backend path.
+
+## Project status
+
+**Status: Active research prototype.**
+
+The repository provides a substantial interface and integration-oriented codebase. Production readiness, cryptographic correctness, real-time enforcement, and operational security require separate implementation review, test evidence, and deployment validation.
+
+## Author
+
+**Debraj Dutta — The Ghost**
+
+Identity Security · Zero Trust Concepts · JIT Access · Post-Quantum Cryptography Research
